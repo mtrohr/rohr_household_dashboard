@@ -1,0 +1,23 @@
+[Unit]
+Description=Family Hub kiosk
+After=systemd-user-sessions.service network-online.target
+Wants=network-online.target
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+
+[Service]
+User=kiosk
+PAMName=login
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+EnvironmentFile=/etc/family-hub-kiosk.conf
+ExecStart=/usr/bin/cage -- /usr/local/bin/family-hub-session
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

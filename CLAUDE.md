@@ -9,13 +9,14 @@ A self-hosted family calendar and home app for one household. Wall touchscreen p
     pnpm check                        # lint, type check, tests. Run before every commit.
     pnpm dev                          # server with reload, reads .env
     pnpm build
+    npx playwright test --trace off       # end-to-end flows, rule checks, screenshots
     pnpm format
     pnpm --filter @hub/server db:generate    # after editing src/db/schema.ts
     node design/build.mjs             # DEPS points at a folder with the font and icon packages
 
 ## Layout
 
-- `apps/server` Fastify, Drizzle, SQLite. `apps/web` React client (after the design pick).
+- `apps/server` Fastify, Drizzle, SQLite. `apps/web` React client.
 - `packages/shared` Zod schemas and pure logic used by both.
 - `kiosk/` board scripts. Board differences stay in `kiosk/boards/`. No board-specific code in the app.
 
@@ -40,6 +41,8 @@ A self-hosted family calendar and home app for one household. Wall touchscreen p
 - Points are an append-only ledger.
 
 ## Design rules
+
+Direction A, the light wall planner. Tokens live in `packages/shared/tokens.css`. Use them, never raw values.
 
 - Touch targets 56px on the wall, 44px on phones, 8px apart.
 - No hover-only actions, right click or tiny close icons. Every gesture has a visible button.

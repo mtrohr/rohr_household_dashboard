@@ -224,11 +224,11 @@ Every test in your "Required tests" list gets a named test file in the phase tha
 - [x] `CLAUDE.md`, `IDEAS.md`, `.env.example`
 - [ ] Docker image (amd64 built and tested, arm64 not built yet), compose, health check, PUID/PGID
 - [x] Database and migrations, secret encryption
-- [ ] Family setup, pairing, PIN, access tests (server done, screens wait for the design pick)
+- [x] Family setup, pairing, PIN, access tests
 - [x] SSE live updates (server)
-- [ ] Two design directions (in `design/`), **you pick**
-- [ ] App shell, UI scale, on-screen keyboard
-- [ ] Kiosk script, board test page, checklist, `HARDWARE.md`
+- [x] Two design directions (in `design/`). You picked A.
+- [x] App shell, UI scale, on-screen keyboard
+- [ ] Kiosk script, board test page, checklist, `HARDWARE.md` (written, not run on a board)
 - [ ] 48-hour photo loop (runs alongside other work)
 
 **2. Calendar**

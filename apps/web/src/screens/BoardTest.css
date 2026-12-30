@@ -1,0 +1,79 @@
+.board-test {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+}
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-touch);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: var(--line-strong);
+}
+.hud dl {
+  display: grid;
+  grid-template-columns: repeat(4, auto auto);
+  gap: 0 var(--space-3);
+  margin-left: auto;
+  font-size: var(--text-s);
+}
+.hud dd {
+  font-weight: 700;
+  min-width: 5rem;
+}
+.stage {
+  overflow: hidden;
+  position: relative;
+  min-height: 0;
+}
+.stage.scroll {
+  overflow: auto;
+  list-style: none;
+}
+.stage.scroll li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch);
+  padding: 0 var(--space-4);
+  border-bottom: var(--line);
+}
+.stage .track {
+  display: flex;
+  height: 100%;
+  will-change: transform;
+}
+.stage .track:not(:active) {
+  transition: transform var(--fast) ease-out;
+}
+.stage:first-of-type {
+  touch-action: pan-y;
+}
+.test-week {
+  flex: 0 0 100%;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  min-height: 0;
+}
+.test-week > div {
+  border-right: var(--line);
+  padding: 0 var(--space-2);
+  overflow: hidden;
+}
+.test-week p {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--rule-soft);
+  line-height: 1.15;
+}
+.photos img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity var(--fast);
+}
