@@ -1,0 +1,10 @@
+services:
+  family-hub:
+    build: .
+    image: family-hub:local
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - '${HUB_PORT:-8080}:8080'
+    volumes:
+      - ./data:/data

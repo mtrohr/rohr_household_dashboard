@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+design
+apps/server/drizzle
+data
+dist
+PLAN.md

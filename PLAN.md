@@ -220,13 +220,13 @@ Every test in your "Required tests" list gets a named test file in the phase tha
 ## 12. Phase checklist
 
 **1. Foundation**
-- [ ] Repo, lint, strict TypeScript, tests, CI
-- [ ] `CLAUDE.md`, `IDEAS.md`, `.env.example`
-- [ ] Docker image (amd64 and arm64), compose, health check, PUID/PGID
-- [ ] Database and migrations, secret encryption
-- [ ] Family setup, pairing, PIN, access tests
-- [ ] SSE live updates
-- [ ] Two design directions, **you pick**
+- [x] Repo, lint, strict TypeScript, tests, CI
+- [x] `CLAUDE.md`, `IDEAS.md`, `.env.example`
+- [ ] Docker image (amd64 built and tested, arm64 not built yet), compose, health check, PUID/PGID
+- [x] Database and migrations, secret encryption
+- [ ] Family setup, pairing, PIN, access tests (server done, screens wait for the design pick)
+- [x] SSE live updates (server)
+- [ ] Two design directions (in `design/`), **you pick**
 - [ ] App shell, UI scale, on-screen keyboard
 - [ ] Kiosk script, board test page, checklist, `HARDWARE.md`
 - [ ] 48-hour photo loop (runs alongside other work)
