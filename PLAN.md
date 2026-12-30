@@ -2,19 +2,24 @@
 
 Status: waiting for your approval. No app code exists yet.
 
-## 1. Questions that block work
+## 1. Your answers
 
-1. **HTTPS for phones.** iPhones only run a service worker over HTTPS. Without one, the shopping list does not work offline and the app does not cache. Do you use Tailscale, or do you have your own domain and a reverse proxy?
-   Default: Tailscale with `tailscale serve`, which gives a real certificate and also covers access away from home.
-2. **Hardware timing.** Do you have the Orange Pi 3 LTS and the touchscreen now? Phase 1 includes the board test, and phase 2 waits for its result.
+**HTTPS: Tailscale.** You run Tailscale and Twingate on Unraid. The app uses `tailscale serve`, which issues a certificate for your `ts.net` name. I know of no matching feature in Twingate. Confirm both points in phase 1.
 
-Everything else uses the defaults in section 14.
+- Turn on MagicDNS and HTTPS certificates in the Tailscale admin console.
+- Phones keep Tailscale connected, at home and away, to use the `https://` address.
+- The certificate puts your machine and tailnet names in public certificate logs.
+- If the Unraid web page already uses port 443 on Tailscale, serve the app on 8443.
+- The wall uses your LAN address with the Chromium trusted-origin flag, so it keeps working if Tailscale stops.
+
+**Hardware: you have the Orange Pi and touchscreen.** Touch did not respond in your first test. The cause is unknown. It is the first item of the board test.
 
 ## 2. Risks found before coding
 
 | Risk | Detail | Plan |
 |---|---|---|
 | Orange Pi GPU | The H6 has a Mali-T720. [Mesa lists it](https://docs.mesa3d.org/drivers/panfrost.html) at OpenGL ES 2.0. I have not confirmed whether current Chromium accelerates on that. | Board test comes first in phase 1. Keep the Raspberry Pi path ready. |
+| Touchscreen | Touch did not respond on the Orange Pi. Possible causes: USB cable, OS image, kernel driver. | Collect `lsusb` and input device output before writing the kiosk script. |
 | Orange Pi HDMI bug | [armbian/build#12014](https://github.com/armbian/build/issues/12014): kernel 6.18.68 shows a solid colour. Closed 2026-12-23 by PR 12044. 6.12.58 shows a picture, but the reporter says NetworkManager hangs on it. | Pin the first image that contains the fix, then test it. Fallback is the register write from the issue. |
 | Shared Albums | [Apple](https://support.apple.com/en-us/108314): iOS 27 albums offer "Anyone with the Link". I found no Apple API, and nothing showing the old web endpoints serve these albums. With iOS 27.3 or later, [Apple checks link-shared content and drops end-to-end encryption](https://support.apple.com/en-us/149168) for it. | Run the feasibility script with your link before writing the source. The Shortcut upload gets built either way. |
 | Model VRAM | `qwen3.5:9b` downloads at about 6.6 GB. With vision and 8K context on an 8 GB card, part of it might run on CPU. Other apps share Ollama. | Check `ollama ps` in phase 5. Compare the three models with the test set. |
