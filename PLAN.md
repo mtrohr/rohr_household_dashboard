@@ -14,19 +14,29 @@ Everything else uses the defaults in section 14.
 
 | Risk | Detail | Plan |
 |---|---|---|
-| Orange Pi GPU | The H6 has a Mali-T720. I expect the open driver to offer OpenGL ES 2.0 only, and current Chromium might not accelerate on it. Not verified yet. | Board test comes first in phase 1. Keep the Raspberry Pi path ready. |
+| Orange Pi GPU | The H6 has a Mali-T720. [Mesa lists it](https://docs.mesa3d.org/drivers/panfrost.html) at OpenGL ES 2.0. I have not confirmed whether current Chromium accelerates on that. | Board test comes first in phase 1. Keep the Raspberry Pi path ready. |
 | Orange Pi HDMI bug | [armbian/build#12014](https://github.com/armbian/build/issues/12014): kernel 6.18.68 shows a solid colour. Closed 2026-12-23 by PR 12044. 6.12.58 shows a picture, but the reporter says NetworkManager hangs on it. | Pin the first image that contains the fix, then test it. Fallback is the register write from the issue. |
-| Shared Albums | iOS 27 rebuilt them. Search results say new albums use "Anyone with the Link". I found nothing showing the old web endpoints serve those albums. | Run the feasibility script with your link before writing the source. The Shortcut upload gets built either way. |
+| Shared Albums | [Apple](https://support.apple.com/en-us/108314): iOS 27 albums offer "Anyone with the Link". I found no Apple API, and nothing showing the old web endpoints serve these albums. With iOS 27.3 or later, [Apple checks link-shared content and drops end-to-end encryption](https://support.apple.com/en-us/149168) for it. | Run the feasibility script with your link before writing the source. The Shortcut upload gets built either way. |
 | Model VRAM | `qwen3.5:9b` downloads at about 6.6 GB. With vision and 8K context on an 8 GB card, part of it might run on CPU. Other apps share Ollama. | Check `ollama ps` in phase 5. Compare the three models with the test set. |
 | HEIC | The prebuilt `sharp` image library does not decode iPhone HEIC. | Install `libheif` tools in the Docker image and convert first. Test with real iPhone files. |
 | ICS subscription | A subscription stored in iCloud is fetched by Apple's servers, which cannot reach a home network. | Document adding it on the iPhone itself ("On My iPhone"). Verify on your phone in phase 2. |
 | Build environment | My cloud session cannot reach your server, GPU, Pi, Apple account, mailbox or weather station. | Build against recorded fixtures and label demo data. You run the live checks. |
 
-### Official docs still to read
+### Official docs
 
-The brief asks for this before code. My session blocked `docs.ollama.com`, `support.apple.com`, `docs.mesa3d.org`, `www.armbian.com` and `docs.google.com`. Endpoint details in this plan come from search results and prior knowledge. Each is confirmed at the start of its phase.
+Read so far:
+- **Ollama** ([context length](https://docs.ollama.com/context-length.md), [structured outputs](https://docs.ollama.com/capabilities/structured-outputs.md), [thinking](https://docs.ollama.com/capabilities/thinking.md), [FAQ](https://docs.ollama.com/faq.md)):
+  - Under 24 GB VRAM the default context is 4K. The app sends `options.num_ctx: 8192` on every call.
+  - `format` takes a JSON schema. The docs advise putting the schema in the prompt too.
+  - Thinking controls differ by model. The app reads `/api/show`, then sends `think: false`.
+  - `keep_alive` per request overrides the server setting.
+  - `ollama ps` shows the GPU and CPU split under `PROCESSOR`.
+- **Apple app-specific passwords** ([102654](https://support.apple.com/en-us/102654)): needs two-factor authentication, up to 25 per account.
 
-Apple publishes no CalDAV guide for iCloud that I found. CalDAV behavior follows RFC 4791 and RFC 6578, checked against your account.
+Still to confirm:
+- **Weather Underground**: the [official PWS index](https://docs.google.com/document/d/1eKCnKXI9xnoMGRRzOL1xPCBihNV2rOet08qpE_gArAY/mobilebasic) lists the current conditions and 5-day forecast APIs. Their paths and call limits sit behind `twcapi.co` links, which my session blocks. Confirm in phase 4.
+- **Armbian images**: `armbian.com` is blocked. Confirm the pinned image in phase 1.
+- **CalDAV**: I found no Apple guide for iCloud CalDAV. Behavior follows RFC 4791 and RFC 6578, checked against your account.
 
 ## 3. Architecture
 
@@ -169,9 +179,9 @@ Permanent deletes need P. A test walks the route table and fails if a route has 
 
 **Photos**: folder sources get a periodic scan, because Unraid shares do not send reliable file events. Shared albums sync every 30 minutes. Photos get removed only after a complete, non-empty, readable listing. An empty result keeps the cache and flags the status page.
 
-**Weather**: station every 5 minutes, forecast every 60. About 312 calls a day against a reported limit of 1,500.
+**Weather**: station every 5 minutes, forecast every 60. About 312 calls a day against your stated limit of 1,500.
 
-**Email and extraction**: one queue, one job at a time. Ollama offline leaves jobs queued with backoff. Bad output gets one retry, then manual review. The model gets no tools. Its output only creates `review_items`.
+**Email and extraction**: one queue, one job at a time, with `num_ctx` 8192. Ollama offline leaves jobs queued with backoff. Bad output gets one retry, then manual review. The model gets no tools. Its output only creates `review_items`.
 
 ## 7. Security
 
