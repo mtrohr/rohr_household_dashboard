@@ -20,6 +20,14 @@ const PARENT_ROUTES = [
   ['POST', '/api/pair/codes'],
   ['GET', '/api/devices'],
   ['DELETE', '/api/devices/:id'],
+  ['GET', '/api/calendar-accounts'],
+  ['POST', '/api/calendar-accounts'],
+  ['PATCH', '/api/calendar-accounts/:id'],
+  ['DELETE', '/api/calendar-accounts/:id'],
+  ['PATCH', '/api/calendars/:id'],
+  ['GET', '/api/feed-tokens'],
+  ['POST', '/api/feed-tokens'],
+  ['DELETE', '/api/feed-tokens'],
 ] as const;
 
 describe('parent-only routes', () => {

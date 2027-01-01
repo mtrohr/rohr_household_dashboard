@@ -60,8 +60,13 @@ export const pairSchema = z.object({
 export const pairingCodeRequestSchema = z.object({ kind: deviceKindSchema });
 export const pinLoginSchema = z.object({ memberId: z.uuid(), pin: pinSchema });
 
-export const liveEventSchema = z.object({ topic: z.enum(['members', 'settings', 'devices']), rev: z.number().int() });
+export const liveEventSchema = z.object({
+  topic: z.enum(['members', 'settings', 'devices', 'calendar']),
+  rev: z.number().int(),
+});
 export type LiveEvent = z.infer<typeof liveEventSchema>;
 export type Topic = LiveEvent['topic'];
+export * from './calendar';
 export * from './dates';
+export * from './time';
 export * from './typing';

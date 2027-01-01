@@ -2,6 +2,7 @@ import { type Member, pinSchema, type Settings as HouseholdSettings } from '@hub
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, ApiError, type Device, queries } from '../api';
+import { CalendarSettings } from '../calendar/CalendarSettings';
 import { Mark } from '../components/Mark';
 import { initialOf, type MemberDraft, MemberFields, newDraft } from '../components/MemberFields';
 
@@ -132,6 +133,8 @@ export function Settings({
           </button>
         )}
       </section>
+
+      <CalendarSettings members={members} />
 
       <section>
         <h2>Screens and phones</h2>

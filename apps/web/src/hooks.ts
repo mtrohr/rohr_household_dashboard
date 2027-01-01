@@ -1,6 +1,6 @@
 import type { LiveEvent } from '@hub/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { api } from './api';
 
 /** Refetches what changed on the server. After a dropped connection, refetches everything. */
@@ -92,3 +92,17 @@ export function isKiosk(): boolean {
   if (new URLSearchParams(location.search).has('wall')) localStorage.setItem('hub-wall', '1');
   return localStorage.getItem('hub-wall') === '1';
 }
+
+export function useMedia(query: string): boolean {
+  return useSyncExternalStore(
+    (changed) => {
+      const media = matchMedia(query);
+      media.addEventListener('change', changed);
+      return () => media.removeEventListener('change', changed);
+    },
+    () => matchMedia(query).matches,
+  );
+}
+
+/** Follows the same width where the styles switch to the phone layout. */
+export const useIsPhone = () => useMedia('(max-width: 700px)');

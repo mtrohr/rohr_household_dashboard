@@ -1,6 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 import { api, queries } from './api';
+import { HOME_STATE } from './calendar/Calendar';
+import { EventForm, type FormStart } from './calendar/EventForm';
 import { Keyboard } from './components/Keyboard';
 import { PinDialog } from './components/PinDialog';
 import { isKiosk, useIdle, useLiveUpdates, useVersionReload } from './hooks';
@@ -19,6 +21,7 @@ const ARRIVES: Record<string, string> = {
 
 export function App() {
   useVersionReload();
+  const client = useQueryClient();
   const status = useQuery({ ...queries.status, refetchInterval: (q) => (q.state.status === 'error' ? 3000 : false) });
   const paired = status.data?.paired === true;
   const session = useQuery({ ...queries.session, enabled: paired });
@@ -27,8 +30,9 @@ export function App() {
   const online = useLiveUpdates(paired);
 
   const [section, setSection] = useState<Section>('calendar');
-  const [week, setWeek] = useState(0);
-  const [filter, setFilter] = useState<string | null>(null);
+  const [calendar, setCalendar] = useState(HOME_STATE);
+  const [form, setForm] = useState<FormStart | null>(null);
+  const [dirty, setDirty] = useState(false);
   const [askPin, setAskPin] = useState(false);
 
   const wall = isKiosk() || session.data?.deviceKind === 'wall';
@@ -40,13 +44,15 @@ export function App() {
 
   const goHome = useCallback(() => {
     setSection('calendar');
-    setWeek(0);
-    setFilter(null);
+    setCalendar(HOME_STATE);
+    setForm(null);
+    setDirty(false);
     setAskPin(false);
     void api('/auth/lock', 'POST').catch(() => undefined);
   }, []);
   useIdle(settings.homeIdleSeconds, () => {
-    if (paired && wall) goHome();
+    // A half-typed event stays on screen.
+    if (paired && wall && !dirty) goHome();
   });
 
   if (!status.data) {
@@ -76,14 +82,29 @@ export function App() {
         </main>
       );
     }
+    if (form) {
+      return (
+        <EventForm
+          start={form}
+          members={members.data ?? []}
+          onDirty={setDirty}
+          onClose={(saved) => {
+            setForm(null);
+            setDirty(false);
+            // Show the day the event landed on.
+            if (saved && calendar.view === 'day') setCalendar({ ...calendar, date: saved });
+            void client.invalidateQueries({ queryKey: ['calendar'] });
+          }}
+        />
+      );
+    }
     return (
       <Home
         members={members.data}
         settings={settings}
-        week={week}
-        filter={filter}
-        onWeek={setWeek}
-        onFilter={setFilter}
+        calendar={calendar}
+        onCalendar={setCalendar}
+        onForm={setForm}
         onOpen={(next) => (next === 'settings' ? setAskPin(true) : setSection(next))}
       />
     );

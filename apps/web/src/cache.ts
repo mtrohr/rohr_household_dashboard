@@ -16,8 +16,18 @@ export function restoreCache(client: QueryClient) {
     const entries = client
       .getQueryCache()
       .findAll()
-      .filter((q) => SAVED.includes(String(q.queryKey[0])) && q.state.data !== undefined)
-      .map((q) => [q.queryKey, q.state.data]);
-    localStorage.setItem(KEY, JSON.stringify(entries));
+      .filter((q) => SAVED.includes(String(q.queryKey[0])) && q.state.data !== undefined);
+    // Keep the few calendar ranges seen last, so the cache stays small.
+    const recent = client
+      .getQueryCache()
+      .findAll({ queryKey: ['calendar'] })
+      .filter((q) => q.state.data !== undefined)
+      .sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt)
+      .slice(0, 3);
+    try {
+      localStorage.setItem(KEY, JSON.stringify([...entries, ...recent].map((q) => [q.queryKey, q.state.data])));
+    } catch {
+      // Storage is full or blocked. The screen still works from the server.
+    }
   });
 }

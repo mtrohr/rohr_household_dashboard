@@ -5,15 +5,17 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z, ZodError } from 'zod';
 import { registerAccess } from './auth/access.js';
+import { createCalendarSync, type Integrations, realIntegrations } from './calendar/sync.js';
 import type { Config } from './config.js';
 import type { Context } from './context.js';
 import { openDatabase } from './db/index.js';
 import { LiveHub } from './live.js';
+import { calendarRoutes } from './routes/calendar.js';
 import { deviceRoutes } from './routes/devices.js';
 import { householdRoutes } from './routes/household.js';
 import { systemRoutes } from './routes/system.js';
 
-export async function buildApp(config: Config, options: { logger?: boolean } = {}) {
+export async function buildApp(config: Config, options: { logger?: boolean; integrations?: Integrations } = {}) {
   const app = Fastify({
     logger: options.logger
       ? { redact: ['req.headers.cookie', 'req.headers.authorization', 'res.headers["set-cookie"]'] }
@@ -50,6 +52,8 @@ export async function buildApp(config: Config, options: { logger?: boolean } = {
   householdRoutes(app, context);
   deviceRoutes(app, context);
   systemRoutes(app, context);
+  const calendarSync = createCalendarSync(context, options.integrations ?? realIntegrations);
+  calendarRoutes(app, context, calendarSync);
 
   if (serveWeb) {
     app.setNotFoundHandler((request, reply) =>
@@ -59,5 +63,5 @@ export async function buildApp(config: Config, options: { logger?: boolean } = {
 
   app.addHook('preClose', async () => context.live.disconnect());
   app.addHook('onClose', async () => context.sqlite.close());
-  return { app, context };
+  return { app, context, calendarSync };
 }

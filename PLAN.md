@@ -1,6 +1,6 @@
 # Family Hub: plan
 
-Status: waiting for your approval. No app code exists yet.
+Status: phase 2 is built. The iCloud check against a real account is open. See section 12.
 
 ## 1. Your answers
 
@@ -95,11 +95,10 @@ SQLite. IDs are text UUIDs. Instants are UTC ISO strings. All-day values are `YY
 
 **Calendar**
 - `calendar_accounts`: kind (icloud, ics), label, username, secret_key, status, last_ok_at, last_error
-- `calendars`: account_id, url, name, ctag, shown, member_id (null means everyone), kind (icloud, ics, hub)
-- `calendar_objects`: calendar_id, href, etag, uid, raw_ics
-- `hub_events`: title, start, end, all_day, tz, rrule, location, notes, member_id, source (manual, email), review_item_id, deleted_at
-- `hub_event_exceptions`: event_id, original_start, cancelled, override fields
-- `occurrences`: calendar_id, source_id, uid, recurrence_id, title, start, end, all_day, location, member_id (rebuilt cache, 6 months back to 18 months ahead)
+- `calendars`: account_id, url, name, ctag, shown, member_id (null means everyone)
+- `calendar_objects`: calendar_id, href, etag, ics
+- `hub_events`: input_json (what the form saved), time_zone, member_id, exdates_json (removed dates), sequence, source (manual, email), deleted_at
+- `occurrences`: calendar_id or hub_event_id, uid, recurrence_id, title, start, end, all_day, location, notes (rebuilt cache, 6 months back to 18 months ahead)
 
 **Tasks, chores, rewards**
 - `tasks`: title, member_id, due_date, rrule, notes, done_at, parent_task_id
@@ -149,7 +148,7 @@ All under `/api`. Access levels: **D** paired device, **P** paired device plus P
 | Members | `GET /members` D, `POST,PATCH,DELETE /members` P | |
 | Settings | `GET /settings/public` D, `GET,PATCH /settings` P | |
 | Status | `GET /status` | P |
-| Calendar | `GET /calendar?from&to&member` D, `POST,PATCH,DELETE /hub-events` D, `POST /calendar/refresh` D, `/calendar-accounts`, `/calendars` P | |
+| Calendar | `GET /calendar?from&to` D, `POST,PUT,DELETE /hub-events` and `/restore` D, `POST /calendar/refresh` D, `/calendar-accounts`, `/calendars` P | |
 | Feed | `GET /feed/:token.ics` T, `POST,DELETE /feed-tokens` P | |
 | Tasks | `GET,POST,PATCH,DELETE /tasks`, `POST /tasks/:id/done`, `/undo` | D |
 | Chores | `GET /chores/today`, `POST /completions`, `/completions/:id/undo` D. Chore edits, approve, reject P | |
@@ -232,10 +231,10 @@ Every test in your "Required tests" list gets a named test file in the phase tha
 - [ ] 48-hour photo loop (runs alongside other work)
 
 **2. Calendar**
-- [ ] CalDAV accounts and discovery, ICS URLs
-- [ ] Recurrence, all-day and daylight saving tests
-- [ ] Today, Week, Month, Agenda, person filter, swipe
-- [ ] Hub events, ICS feed, stale and error states
+- [ ] CalDAV accounts and discovery, ICS URLs (built and tested against a made-up server, real iCloud account not yet tried)
+- [x] Recurrence, all-day and daylight saving tests
+- [x] Today, Week, Month, Agenda, person filter, swipe
+- [x] Hub events, ICS feed, stale and error states (`docs/calendar.md`, iPhone subscription steps not yet verified)
 
 **3. Tasks, chores, rewards**
 - [ ] Tasks on calendar days

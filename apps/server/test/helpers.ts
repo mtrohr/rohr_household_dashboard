@@ -3,13 +3,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { LightMyRequestResponse } from 'fastify';
 import { buildApp } from '../src/app.js';
+import type { Integrations } from '../src/calendar/sync.js';
 import { loadConfig } from '../src/config.js';
 
 export const KEY = Buffer.alloc(32, 7).toString('base64');
 
-export async function testServer() {
+export async function testServer(integrations?: Integrations) {
   const dir = mkdtempSync(join(tmpdir(), 'hub-'));
-  const server = await buildApp(loadConfig({ APP_ENCRYPTION_KEY: KEY, DATA_DIR: dir }));
+  const server = await buildApp(
+    loadConfig({ APP_ENCRYPTION_KEY: KEY, DATA_DIR: dir }),
+    integrations ? { integrations } : {},
+  );
   await server.app.ready();
   return {
     ...server,

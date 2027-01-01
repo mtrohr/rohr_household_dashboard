@@ -7,6 +7,7 @@ import sharp from 'sharp';
 import { z } from 'zod';
 import { createDevice, DEVICE_COOKIE, setAuthCookie } from '../auth/access.js';
 import { hashPin } from '../auth/crypto.js';
+import { rebuildAll } from '../calendar/store.js';
 import type { Context } from '../context.js';
 import { now, stamps } from '../db/index.js';
 import { auditLog, members, parentAuth, parentSessions } from '../db/schema.js';
@@ -201,6 +202,11 @@ export function householdRoutes(app: FastifyInstance, { db, config, live }: Cont
     const parsed = settingsSchema.partial().strict().parse(body);
     const sent = Object.fromEntries(Object.entries(parsed).filter(([k]) => k in body));
     writeSettings(db, sent);
+    // All-day and floating times move with the zone, so expand the calendar again.
+    if ('timeZone' in sent) {
+      rebuildAll(db);
+      live.publish('calendar');
+    }
     audit(request.parentId!, 'settings.update', Object.keys(sent).join(','));
     live.publish('settings');
     return readSettings(db);
