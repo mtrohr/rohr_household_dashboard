@@ -8,7 +8,7 @@ Status: started. GPU driver panfrost loads, 1971 MB memory. Steps are in `docs/b
 | Display                       | 1920x1080                         | 1920x1080, picture confirmed                                                           |                         |
 | Touch                         | works, correct position           | real touch events after `kiosk/touch-driver.sh` built hid-multitouch on kernel 7.3.11. |                         |
 | Network                       | stable                            |                                                                                        |                         |
-| Compositing and rasterization | hardware accelerated              |                                                                                        |                         |
+| Compositing and rasterization | hardware accelerated              | software only, OpenGL disabled (Chromium 156.0.8078.159). Fail.                        |                         |
 | Slowest week swipe            | 30 fps or better                  | run 2: slowest 16 fps, typical 25, of 34 swipes. Fail. Run 1: 15 fps.                  |                         |
 | Worst tap response            | 100 ms or less                    | run 2: 81 ms. Pass. Run 1: 124 ms.                                                     |                         |
 | Lowest free memory            | 300 MB or more                    |                                                                                        |                         |
