@@ -7,15 +7,35 @@ if [ "${ROTATE:-normal}" != normal ]; then
     wlr-randr --output "$output" --transform "$ROTATE"
   done
 fi
-# OUTPUT_MODE=1280x720 draws fewer pixels on a slow board. The scale factor keeps the
+# OUTPUT_MODE=1280x720 draws fewer pixels on a slow board. Page zoom keeps the
 # 1920-wide layout, so everything stays the same size on the glass.
-scale=
+zoom=1
 if [ -n "${OUTPUT_MODE:-}" ]; then
   for output in $(outputs); do
     wlr-randr --output "$output" --mode "$OUTPUT_MODE" &&
-      scale=--force-device-scale-factor=$(awk -v w="${OUTPUT_MODE%x*}" 'BEGIN { printf "%.4f", w / 1920 }')
+      zoom=$(awk -v w="${OUTPUT_MODE%x*}" 'BEGIN { printf "%.6f", w / 1920 }')
   done
 fi
+# Chromium ignores its scale factor flag on this setup, so set the default zoom in the profile.
+python3 - "$HOME/.config/family-hub/Default/Preferences" "$zoom" <<'PY'
+import json, math, os, sys
+
+path, zoom = sys.argv[1], float(sys.argv[2])
+try:
+    with open(path) as f:
+        prefs = json.load(f)
+except (OSError, ValueError):
+    prefs = {}
+partition = prefs.setdefault("partition", {})
+if zoom == 1:
+    partition.pop("default_zoom_level", None)
+else:
+    # Chromium stores zoom as a power of 1.2. "x" is the normal, non-incognito profile.
+    partition["default_zoom_level"] = {"x": math.log(zoom) / math.log(1.2)}
+os.makedirs(os.path.dirname(path), exist_ok=True)
+with open(path, "w") as f:
+    json.dump(prefs, f)
+PY
 # The flags below block pinch zoom and swipe navigation, and trust your server's address
 # so the offline cache works over plain http on your home network.
 # shellcheck disable=SC2086
@@ -32,5 +52,5 @@ exec "$CHROMIUM" \
   --password-store=basic \
   --user-data-dir="$HOME/.config/family-hub" \
   --unsafely-treat-insecure-origin-as-secure="$HUB_URL" \
-  $scale $CHROMIUM_FLAGS \
+  $CHROMIUM_FLAGS \
   "$HUB_URL$START_PATH"
