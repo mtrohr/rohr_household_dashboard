@@ -25,24 +25,11 @@ Use an Armbian Debian image (minimal or server, no desktop) for the Orange Pi 3 
 
 ## 3. Start the server on Unraid
 
-1. Download the branch as a ZIP from GitHub and unpack it to `/mnt/user/appdata/family-hub`.
-2. In that folder:
-
-        cp .env.example .env
-
-3. Put a key in `.env` after `APP_ENCRYPTION_KEY=`. This prints one:
-
-        openssl rand -base64 32
-
-4. Start it. This needs the Compose Manager plugin or `docker compose` on the host.
-
-        docker compose up -d --build
-
-5. Open `http://SERVER-IP:8080` on your computer. You should see the setup screen.
+Follow [unraid.md](unraid.md), steps 1 to 4.
 
 ## 4. Install the kiosk in test mode
 
-    sudo ./kiosk/install.sh http://SERVER-IP:8080 --start-path /board-test
+    sudo bash kiosk/install.sh http://SERVER-IP:8080 --start-path /board-test
 
 The screen should show the test page within a minute. Check:
 

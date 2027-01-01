@@ -63,4 +63,4 @@ systemctl restart family-hub-kiosk.service
 
 curl -fsS --max-time 10 "$url/api/health" >/dev/null ||
   echo "Warning: $url did not answer. Check the address and that the server runs."
-echo "Done. Kernel packages are not held yet. After the board test passes, run: sudo $here/hold-kernel.sh"
+echo "Done. Kernel packages are not held yet. After the board test passes, run: sudo sh $here/hold-kernel.sh"
