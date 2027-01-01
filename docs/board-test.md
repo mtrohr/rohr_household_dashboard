@@ -39,10 +39,17 @@ The screen should show the test page within a minute. Check:
 
 ## 5. GPU check
 
-    sudo sed -i 's|^START_PATH=.*|START_PATH=|; s|^HUB_URL=.*|HUB_URL=chrome://gpu|' /etc/family-hub-kiosk.conf
-    sudo systemctl restart family-hub-kiosk
+Chromium ignores `chrome://` addresses at startup, so open the page through its debugging port, which only the Pi can reach.
 
-Take a photo of the "Graphics Feature Status" list. "Compositing" and "Rasterization" must say "Hardware accelerated". Then run step 4 again.
+    sudo sed -i 's|^CHROMIUM_FLAGS=.*|CHROMIUM_FLAGS=--remote-debugging-port=9222|' /etc/family-hub-kiosk.conf && sudo systemctl restart family-hub-kiosk
+
+Wait for the test page to show, then:
+
+    curl -s -X PUT 'http://127.0.0.1:9222/json/new?chrome://gpu'
+
+Take a photo of the "Graphics Feature Status" list. "Compositing" and "Rasterization" must say "Hardware accelerated". Then close the port:
+
+    sudo sed -i 's|^CHROMIUM_FLAGS=.*|CHROMIUM_FLAGS=|' /etc/family-hub-kiosk.conf && sudo systemctl restart family-hub-kiosk
 
 ## 6. Speed and touch
 
