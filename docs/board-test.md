@@ -46,7 +46,7 @@ Take a photo of the "Graphics Feature Status" list. "Compositing" and "Rasteriza
 
 ## 6. Speed and touch
 
-- [ ] Week: swipe left and right 20 times. "Slowest swipe" must be 30 fps or better.
+- [ ] Week: swipe left and right 20 times. The first number under "Swipe, slowest / typical" must be 30 fps or better.
 - [ ] Tap the screen 20 times. The worst tap must be 100 ms or less.
 - [ ] List: scroll it with your finger. Note any stutter.
 

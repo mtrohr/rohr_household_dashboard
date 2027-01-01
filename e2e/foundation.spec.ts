@@ -112,12 +112,23 @@ test('board test page shows its meters', async ({ browser }) => {
   await page.goto('/board-test');
   await expect(page.getByText('Frames/s')).toBeVisible();
   const stage = page.locator('.stage');
-  await page.mouse.move(1500, 600);
-  await page.mouse.down();
-  for (let x = 1500; x > 600; x -= 30) await page.mouse.move(x, 600);
-  await page.mouse.up();
-  await expect(stage.getByText('week 1').first()).toBeAttached();
+
+  // Real touch events: a cancelled gesture would leave the week where it was.
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: 600 }] });
+  await touch('touchStart', 1500);
+  for (let x = 1500; x > 600; x -= 30) {
+    await touch('touchMove', x);
+    await page.waitForTimeout(16);
+  }
+  await touch('touchEnd', 600);
+  await expect(stage.locator('.test-week').nth(1).getByText('week 1').first()).toBeAttached();
+  await expect(page.getByText(/fps of 1/)).toBeVisible();
+  expect(await page.evaluate(() => String(getSelection()))).toBe('');
   await shot(page, 'board-test-week');
+  // Chromium drops a tap that lands in the same instant a flick ends.
+  await page.waitForTimeout(500);
   await page.getByRole('button', { name: 'Photo loop' }).tap();
   await expect(stage.locator('img').first()).toBeAttached();
   await shot(page, 'board-test-photos');

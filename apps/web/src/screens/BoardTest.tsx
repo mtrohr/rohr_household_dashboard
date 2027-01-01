@@ -3,7 +3,7 @@
  * Pass marks: swipes at 30 fps or better, taps answered within 100 ms, a 48-hour photo loop with no freeze or growth.
  */
 import './BoardTest.css';
-import { useEffect, useRef, useState } from 'react';
+import { memo, type RefObject, useEffect, useRef, useState } from 'react';
 
 const SLOW_MS = 1000 / 30;
 const PEOPLE = ['#8a3b12', '#1f5f4a', '#1d4e89', '#8c2f4b', '#6b5200'];
@@ -24,6 +24,31 @@ const weekEvents = (week: number) =>
     person: (i + week) % PEOPLE.length,
     title: `${(i % 12) + 1}:${i % 2 ? '30' : '00'} ${TITLES[(i + week) % TITLES.length]}`,
   }));
+
+const TestWeek = memo(function TestWeek({ week }: { week: number }) {
+  const events = weekEvents(Math.abs(week));
+  return (
+    <div className="test-week">
+      {Array.from({ length: 7 }, (_, day) => (
+        <div key={day}>
+          <h2>
+            {day + 1} <small>week {week}</small>
+          </h2>
+          {events
+            .filter((e) => e.day === day)
+            .map((e, i) => (
+              <p key={i}>
+                <span className="mark" style={{ background: PEOPLE[e.person] }}>
+                  {e.person + 1}
+                </span>
+                {e.title}
+              </p>
+            ))}
+        </div>
+      ))}
+    </div>
+  );
+});
 
 /** Noisy full-size JPEGs, so decoding costs what a real photo costs. */
 async function makePhotos(): Promise<string[]> {
@@ -53,19 +78,68 @@ interface Stats {
   swipeFps: number[];
   slow: number;
   taps: number[];
+  started: number;
+  photos: number;
+  longestGapMs: number;
+}
+
+const median = (list: number[]) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
+
+function Meters({ stats }: { stats: RefObject<Stats> }) {
+  const [, redraw] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => redraw((n) => n + 1), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const s = stats.current;
+  const heap = (performance as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize;
+  return (
+    <dl>
+      <dt>Frames/s</dt>
+      <dd>{s.fps}</dd>
+      <dt>Swipe, slowest / typical</dt>
+      <dd>
+        {s.swipeFps.length
+          ? `${Math.min(...s.swipeFps)} / ${median(s.swipeFps)} fps of ${s.swipeFps.length}`
+          : 'swipe the week'}
+      </dd>
+      <dt>Slow frames</dt>
+      <dd>{s.slow}</dd>
+      <dt>Tap, last / worst</dt>
+      <dd>{s.taps.length ? `${s.taps.at(-1)} / ${Math.max(...s.taps)} ms` : 'tap'}</dd>
+      <dt>Running</dt>
+      <dd>{((Date.now() - s.started) / HOUR).toFixed(2)} h</dd>
+      <dt>Photos, longest gap</dt>
+      <dd>
+        {s.photos}, {(s.longestGapMs / 1000).toFixed(1)} s
+      </dd>
+      <dt>Script memory</dt>
+      <dd>{heap ? `${Math.round(heap / 1e6)} MB` : 'not reported'}</dd>
+    </dl>
+  );
 }
 
 export default function BoardTest() {
   const [mode, setMode] = useState<'week' | 'list' | 'photos'>('week');
   const [week, setWeek] = useState(0);
-  const [drag, setDrag] = useState(0);
   const [photos, setPhotos] = useState<string[]>([]);
   const [shown, setShown] = useState(0);
-  const stats = useRef<Stats>({ fps: 0, swipeFps: [], slow: 0, taps: [] });
-  const started = useRef(Date.now());
-  const loop = useRef({ photos: 0, longestGapMs: 0, last: Date.now() });
+  const stats = useRef<Stats>({
+    fps: 0,
+    swipeFps: [],
+    slow: 0,
+    taps: [],
+    started: Date.now(),
+    photos: 0,
+    longestGapMs: 0,
+  });
+  const track = useRef<HTMLDivElement>(null);
   const swipe = useRef<{ x: number; frames: number; at: number }>(null);
-  const [, redraw] = useState(0);
+
+  /** Moves the week under the finger without asking React to render. */
+  const move = (dx: number) => {
+    if (track.current) track.current.style.transform = `translate3d(calc(-100% + ${dx}px), 0, 0)`;
+  };
 
   // Frame meter.
   useEffect(() => {
@@ -82,7 +156,6 @@ export default function BoardTest() {
         stats.current.fps = Math.round((count * 1000) / (now - windowStart));
         windowStart = now;
         count = 0;
-        redraw((n) => n + 1);
       }
       frame = requestAnimationFrame(tick);
     };
@@ -96,7 +169,6 @@ export default function BoardTest() {
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
           stats.current.taps.push(Math.round(performance.now() - e.timeStamp));
-          redraw((n) => n + 1);
         }),
       );
     window.addEventListener('pointerdown', tap);
@@ -109,30 +181,27 @@ export default function BoardTest() {
       void makePhotos().then(setPhotos);
       return;
     }
-    loop.current.last = Date.now();
+    let last = Date.now();
     const timer = setInterval(() => {
       const now = Date.now();
-      loop.current.longestGapMs = Math.max(loop.current.longestGapMs, now - loop.current.last);
-      loop.current.last = now;
-      loop.current.photos++;
+      stats.current.longestGapMs = Math.max(stats.current.longestGapMs, now - last);
+      last = now;
+      stats.current.photos++;
       setShown((s) => s + 1);
     }, PHOTO_SECONDS * 1000);
     return () => clearInterval(timer);
   }, [mode, photos]);
 
-  const endSwipe = (x: number) => {
+  /** A cancelled touch has no position, so it never changes the week. */
+  const endSwipe = (x: number | null) => {
     const start = swipe.current;
     swipe.current = null;
-    setDrag(0);
-    if (!start) return;
+    move(0);
+    if (!start || x === null) return;
     const seconds = (performance.now() - start.at) / 1000;
     if (seconds > 0.15) stats.current.swipeFps.push(Math.round(start.frames / seconds));
     if (Math.abs(x - start.x) > 80) setWeek((w) => w + (x < start.x ? 1 : -1));
   };
-
-  const s = stats.current;
-  const heap = (performance as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize;
-  const hours = (Date.now() - started.current) / HOUR;
 
   return (
     <div className="board-test">
@@ -142,58 +211,23 @@ export default function BoardTest() {
             {m === 'week' ? 'Week' : m === 'list' ? 'List' : 'Photo loop'}
           </button>
         ))}
-        <dl>
-          <dt>Frames/s</dt>
-          <dd>{s.fps}</dd>
-          <dt>Slowest swipe</dt>
-          <dd>{s.swipeFps.length ? `${Math.min(...s.swipeFps)} fps of ${s.swipeFps.length}` : 'swipe the week'}</dd>
-          <dt>Slow frames</dt>
-          <dd>{s.slow}</dd>
-          <dt>Tap, last / worst</dt>
-          <dd>{s.taps.length ? `${s.taps.at(-1)} / ${Math.max(...s.taps)} ms` : 'tap'}</dd>
-          <dt>Running</dt>
-          <dd>{hours.toFixed(2)} h</dd>
-          <dt>Photos, longest gap</dt>
-          <dd>
-            {loop.current.photos}, {(loop.current.longestGapMs / 1000).toFixed(1)} s
-          </dd>
-          <dt>Script memory</dt>
-          <dd>{heap ? `${Math.round(heap / 1e6)} MB` : 'not reported'}</dd>
-        </dl>
+        <Meters stats={stats} />
       </div>
 
       {mode === 'week' && (
         <div
-          className="stage"
+          className="stage swipe"
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
             swipe.current = { x: e.clientX, frames: 0, at: performance.now() };
           }}
-          onPointerMove={(e) => swipe.current && setDrag(e.clientX - swipe.current.x)}
+          onPointerMove={(e) => swipe.current && move(e.clientX - swipe.current.x)}
           onPointerUp={(e) => endSwipe(e.clientX)}
-          onPointerCancel={(e) => endSwipe(e.clientX)}
+          onPointerCancel={() => endSwipe(null)}
         >
-          <div className="track" style={{ transform: `translate3d(calc(-100% + ${drag}px), 0, 0)` }}>
+          <div className="track" ref={track}>
             {[week - 1, week, week + 1].map((w) => (
-              <div className="test-week" key={w}>
-                {Array.from({ length: 7 }, (_, day) => (
-                  <div key={day}>
-                    <h2>
-                      {day + 1} <small>week {w}</small>
-                    </h2>
-                    {weekEvents(Math.abs(w))
-                      .filter((e) => e.day === day)
-                      .map((e, i) => (
-                        <p key={i}>
-                          <span className="mark" style={{ background: PEOPLE[e.person] }}>
-                            {e.person + 1}
-                          </span>
-                          {e.title}
-                        </p>
-                      ))}
-                  </div>
-                ))}
-              </div>
+              <TestWeek key={w} week={w} />
             ))}
           </div>
         </div>
