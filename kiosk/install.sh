@@ -45,6 +45,9 @@ for group in video input render; do
   getent group "$group" >/dev/null && usermod -aG "$group" kiosk
 done
 
+# Some kernels ship without the touch driver. A failure here must not block the kiosk.
+sh "$here/touch-driver.sh" || echo "Warning: the touch driver did not install. Touch acts as a mouse until it does."
+
 install -m 755 "$here/session.sh" /usr/local/bin/family-hub-session
 install -m 755 "$here/monitor.sh" /usr/local/bin/family-hub-monitor
 install -m 644 "$here/family-hub-kiosk.service" /etc/systemd/system/family-hub-kiosk.service
