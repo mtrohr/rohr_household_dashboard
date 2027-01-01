@@ -1,6 +1,6 @@
 # Hardware results
 
-Status: started. GPU driver panfrost loads, 1971 MB memory. Steps are in `docs/board-test.md`.
+Status: Orange Pi 3 LTS accepted at 1280x720 on January 1, 2027, with the slowest swipe at 29 fps against a mark of 30. The household owner made that call. The 48-hour loop is still open. GPU driver panfrost loads, 1971 MB memory. Steps are in `docs/board-test.md`.
 
 | Item                          | Pass mark                         | Orange Pi 3 LTS                                                                                                                     | Raspberry Pi (fallback) |
 | ----------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |

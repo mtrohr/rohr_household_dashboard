@@ -228,7 +228,7 @@ Every test in your "Required tests" list gets a named test file in the phase tha
 - [x] SSE live updates (server)
 - [x] Two design directions (in `design/`). You picked A.
 - [x] App shell, UI scale, on-screen keyboard
-- [ ] Kiosk script, board test page, checklist, `HARDWARE.md` (written, not run on a board)
+- [x] Kiosk script, board test page, checklist, `HARDWARE.md` (Orange Pi accepted at 1280x720, slowest swipe 29 of 30 fps, your decision)
 - [ ] 48-hour photo loop (runs alongside other work)
 
 **2. Calendar**

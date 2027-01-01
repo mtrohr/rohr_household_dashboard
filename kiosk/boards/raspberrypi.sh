@@ -4,3 +4,4 @@ BOARD_NAME="Raspberry Pi"
 BOARD_PACKAGES="chromium"
 BOARD_CHROMIUM=/usr/bin/chromium
 BOARD_CHROMIUM_FLAGS=""
+BOARD_OUTPUT_MODE=""

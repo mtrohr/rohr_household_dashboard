@@ -38,7 +38,7 @@ echo "Installing on $BOARD_NAME"
 
 apt-get update
 # shellcheck disable=SC2086
-apt-get install -y cage wlr-randr curl usbutils procps fonts-dejavu-core $BOARD_PACKAGES
+apt-get install -y cage wlr-randr curl usbutils procps python3 fonts-dejavu-core $BOARD_PACKAGES
 
 id kiosk >/dev/null 2>&1 || useradd --create-home --shell /usr/sbin/nologin kiosk
 for group in video input render; do
@@ -57,6 +57,7 @@ START_PATH=$start_path
 ROTATE=$rotate
 CHROMIUM=$BOARD_CHROMIUM
 CHROMIUM_FLAGS=$BOARD_CHROMIUM_FLAGS
+OUTPUT_MODE=$BOARD_OUTPUT_MODE
 CONF
 
 systemctl daemon-reload
